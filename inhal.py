@@ -5,6 +5,7 @@ Usage: inhal [-fast] infile romfile offset     insert into a ROM
        inhal [-fast] -n infile outfile         write to a new file
        -force  allow overwriting data past the original compressed block
 """
+import os
 import sys
 
 from exhal import MAX_OUTPUT, decompress
@@ -93,12 +94,27 @@ def inject(packed, romfile, offset, force):
     print(f"Inserted at 0x{offset:X} (original block: {old_size} bytes)")
 
 
+def rejoin_names(args):
+    """Repair file names with spaces that were typed without quotes."""
+    names, offset = args[:-1], args[-1:]
+    for i in range(1, len(names)):
+        infile, romfile = " ".join(names[:i]), " ".join(names[i:])
+        if os.path.isfile(infile) and os.path.isfile(romfile):
+            return [infile, romfile] + offset
+    return args
+
+
 def main(argv):
-    flags = {a for a in argv if a in ("-fast", "-n", "-force")}
-    args = [a for a in argv if a not in flags]
+    flags = {a.lower() for a in argv if a.lower() in ("-fast", "-n", "-force")}
+    args = [a for a in argv if a.lower() not in flags]
     new_file = "-n" in flags
-    if len(args) != (2 if new_file else 3):
-        sys.exit(__doc__)
+    if not new_file and len(args) > 3:
+        args = rejoin_names(args)
+    expected = 2 if new_file else 3
+    if len(args) != expected:
+        sys.exit(f"{__doc__}\ninhal: error: expected {expected} arguments, "
+                 f"got {len(args)}: {args}\n"
+                 'Put quotes around file names that contain spaces.')
     try:
         with open(args[0], "rb") as f:
             data = f.read()
