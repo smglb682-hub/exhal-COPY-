@@ -7,10 +7,10 @@ kirby's ghost trap
 
 
 To use exhal (the decompressor):
-python exhal.py romfile offset outfile
+python exhal.py romfile offset outputfile
 
 To insert compressed data into a ROM:
-python inhal.py [-fast] infile romfile offset
+python inhal.py "inputfile" "rom" offset
 
 To write compressed data to a new file:
-python inhal.py [-fast] -n infile outfile
+python inhal.py -fast -n "inputfile" "outputfile"
